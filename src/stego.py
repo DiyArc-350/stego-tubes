@@ -24,6 +24,7 @@ import numpy as np
 
 HEADER_BITS = 32
 METHODS = ("sequential", "bitshuffle", "xor", "randompos", "framespread")
+SPREAD = ("framespread", "framespread-aes")  # framespread-aes: payload sudah dienkripsi oleh secure.py
 
 
 class CapacityError(ValueError):
@@ -74,13 +75,13 @@ def frames_needed(payload_len, frame_shape) -> int:
 
 def frames_touched(method, payload_len, frame_shape, n_frames) -> int:
     """Jumlah frame awal yang harus dimuat untuk embed/extract."""
-    return n_frames if method == "framespread" else frames_needed(payload_len, frame_shape)
+    return n_frames if method in SPREAD else frames_needed(payload_len, frame_shape)
 
 
 def capacity(method, n_frames, frame_shape) -> int:
     """Payload terbesar (byte) yang muat."""
     slots = slots_per_frame(frame_shape)
-    if method == "framespread":  # dibagi rata, jadi frame 0 yang memuat header membatasi semua frame
+    if method in SPREAD:  # dibagi rata, jadi frame 0 yang memuat header membatasi semua frame
         return n_frames * (slots - HEADER_BITS) // 8
     return (n_frames * slots - HEADER_BITS) // 8
 
@@ -136,7 +137,7 @@ def _payload_slots(key, n_bits, slots, n_frames):
 
     Slot header (0..31 frame 0) tidak pernah dipakai payload.
     """
-    if key.method == "framespread":
+    if key.method in SPREAD:
         yield from _spread_slots(key, n_bits, slots, n_frames)
         return
     frame, start, remaining = 0, HEADER_BITS, n_bits

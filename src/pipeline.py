@@ -24,15 +24,18 @@ class EmbedResult:
 
 def embed_file(cover, payload_path, method, seed, out) -> EmbedResult:
     payload = Path(payload_path).read_bytes()
+    return embed_bytes(cover, payload, stego.make_key(method, seed, len(payload), Path(payload_path).name), out)
+
+
+def embed_bytes(cover, payload: bytes, key, out) -> EmbedResult:
     info = videoio.probe(cover)
-    key = stego.make_key(method, seed, len(payload), Path(payload_path).name)
-    capacity = stego.capacity(method, info.n_frames, info.shape)
+    capacity = stego.capacity(key.method, info.n_frames, info.shape)
     if len(payload) > capacity:
         raise stego.CapacityError(
             f"Payload {len(payload)} byte tidak muat, cover hanya {info.n_frames} frame "
             f"(kapasitas {capacity} byte)"
         )
-    need = stego.frames_touched(method, len(payload), info.shape, info.n_frames)
+    need = stego.frames_touched(key.method, len(payload), info.shape, info.n_frames)
     cover_frames = videoio.read_frames(cover, need, info)
     stego_frames = stego.embed(cover_frames, payload, key)
     codec = videoio.write_lossless(out, stego_frames, src=cover)
