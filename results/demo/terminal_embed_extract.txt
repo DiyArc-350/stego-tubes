@@ -1,0 +1,11 @@
+$ python -m src.cli embed --cover data/cover/kopdes.mp4 --audio data/audio/a5.wav --method framespread --seed 12345 --out results/demo/stego.avi --key results/demo/kunci.json
+Embed selesai dalam 6.87 s: 251 frame dipakai, codec ffv1, PSNR 65.05 dB, SSIM 0.99983
+Video stego: results/demo/stego.avi
+Kunci: results/demo/kunci.json
+
+$ python -m src.cli extract --stego results/demo/stego.avi --key results/demo/kunci.json --out results/demo/hasil.wav
+Extract selesai (ok): 882044 byte ke results/demo/hasil.wav
+SHA-256: 9557ae8472e3629ccf3e48fb5331ade4c3088a659e37e6594f2b7fbf233600a8
+
+$ python -c "import hashlib; print(hashlib.sha256(open(\"data/audio/a5.wav\",\"rb\").read()).hexdigest())"
+9557ae8472e3629ccf3e48fb5331ade4c3088a659e37e6594f2b7fbf233600a8

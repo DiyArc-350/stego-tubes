@@ -1,0 +1,6 @@
+$ python -c "print(open(\"data/audio/a5.wav\",\"rb\").read(12))"
+b'RIFFtu\r\x00WAVE'
+$ python -c "print(open(\"results/demo/hasil.wav\",\"rb\").read(12))"
+b'RIFFtu\r\x00WAVE'
+$ python -c "print(open(\"results/demo/hasil_salah.wav\",\"rb\").read(12))"
+b'\x1f\xab\x92\x9f\xa6\x08GuJm+\xe5'

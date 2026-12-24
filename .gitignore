@@ -1,0 +1,17 @@
+# semua file/folder berawalan titik
+.*
+!.gitignore
+
+node_modules/
+__pycache__/
+
+# hanya disimpan di komputer: media asli, contoh, kunci, video hasil, catatan kerja
+data/baru/
+data/cover/danau.mp4
+data/cover/shibuya.mp4
+sampel_framespread/
+keys/
+results/work/
+*.avi
+~$*
+HANDOFF*.md
