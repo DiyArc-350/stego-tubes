@@ -56,7 +56,7 @@ pres.defineSlideMaster({
 pres.defineSlideMaster({
   title: "SAMPUL", background: { color: C.text2 }, objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 0.9, w: 11.6, h: 2.3, fontSize: 32, bold: true, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.3, w: 11.6, h: 0.5, fontSize: 18, color: C.accent6, valign: "top", margin: 0 }, text: "" } }, TAG(0.8, 0.45, C.accent6), page(C.accent6)], slideNumber: num(C.background1),
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.3, w: 11.6, h: 0.5, fontSize: 18, color: C.accent6, valign: "top", margin: 0 }, text: "" } }, { placeholder: { options: { name: "anggota", type: "body", x: 0.8, y: 3.75, w: 11.6, h: 0.5, fontSize: 18, color: C.background1, valign: "top", margin: 0 }, text: "" } }],
 });
 
 // --- komponen ---------------------------------------------------------------
@@ -83,7 +83,7 @@ const headBody = (s, head, body, x, y, w, h, o = {}) => text(s, [
   { text: head, options: { bold: true, fontSize: 18, color: o.headColor || C.text2, breakLine: true } }, { text: body, options: { fontSize: o.size || 15 } }], x, y, w, h, { paraSpaceAfter: 5 });
 function code(s, t, x, y, w, h, size, name) {
   card(s, x, y, w, h, name, C.text2);
-  text(s, t, x + 0.22, y + 0.18, w - 0.44, h - 0.36, { fontFace: "Consolas", fontSize: size, color: C.background1, objectName: `${name}-teks` });
+  text(s, t, x + 0.15, y + 0.18, w - 0.3, h - 0.36, { fontFace: "Consolas", fontSize: size, color: C.background1, objectName: `${name}-teks` });
 }
 const CHART = {
   catAxisLabelColor: T.dk1, valAxisLabelColor: T.dk1, catAxisLabelFontSize: 13, valAxisLabelFontSize: 12,
@@ -111,7 +111,7 @@ begin("Masalah");
 let s = pres.addSlide({ masterName: "SAMPUL", sectionTitle: section });
 s.addText([{ text: "Steganografi Audio pada Video AVI Berbasis LSB" }, { text: "dengan Enkripsi XOR dan Penyebaran Bit", options: { softBreakBefore: true } }, { text: "Antar-Frame (FrameSpread)", options: { softBreakBefore: true } }], { placeholder: "title" });
 s.addText("Mata kuliah Keamanan Informasi", { placeholder: "body" });
-s.addText(tag(), { placeholder: "bagian" });
+s.addText("[Isi nama dan NIM anggota kelompok]", { placeholder: "anggota" });
 strip(s, 0.8, 4.7, 0.8, 1.4, 0.18, "sebar", true);
 s.addNotes("Perkenalkan anggota kelompok dulu. Lalu: kami menyembunyikan file audio di dalam video, dan mencoba membuat jejaknya lebih sulit ditemukan di setiap frame.");
 
@@ -128,7 +128,7 @@ s = slide("Pesan rahasia butuh dua perlindungan", "Misalnya ada narasumber yang 
 });
 text(s, "Contoh: narasumber mengirim rekaman suara ke jurnalis lewat video yang terlihat biasa.", 0.6, 5.55, 12.1, 0.5, { fontSize: 18, italic: true });
 
-s = slide("LSB: audio disimpan di bit warna paling akhir", "Setiap piksel punya tiga angka warna: merah, hijau, dan biru. Tiap angka terdiri dari delapan bit, dan bit terakhirnya kami ganti dengan satu bit audio. Di contoh ini 154 berubah jadi 155. Selisihnya cuma satu dari 255, jadi mata tidak bisa melihatnya. Satu frame video kami muat sekitar 84 kilobyte.");
+s = slide("LSB: audio disimpan di bit warna paling akhir", "Setiap piksel punya tiga angka warna: merah, hijau, dan biru. Tiap angka terdiri dari delapan bit, dan bit terakhirnya kami ganti dengan satu bit audio. Di contoh ini 154 berubah jadi 155. Selisihnya cuma satu dari 255, jadi mata tidak bisa melihatnya. Satu frame video kami muat sekitar 84 kilobyte. Kalau ditanya hitungannya: 360 x 640 x 3 = 691.200 bit = 86.400 byte = 84,4 KiB.");
 [["Warna asli", "154", "1001101", "0", C.accent5], ["Setelah disisipi bit audio 1", "155", "1001101", "1", C.accent1]].forEach(([l, v, a, z, col], i) => {
   const y = 1.6 + i * 1.75;
   text(s, l, 0.6, y, 4, 0.35, { fontSize: 16, bold: true });
@@ -139,46 +139,35 @@ s = slide("LSB: audio disimpan di bit warna paling akhir", "Setiap piksel punya 
     text(s, b, 2.5 + k * 0.68, y + 0.45, 0.6, 0.8, { fontSize: 24, bold: true, align: "center", valign: "middle", color: last ? C.background1 : C.text1 });
   });
 });
-card(s, 8.6, 1.6, 4.1, 2.55, "kapasitas-frame");
+card(s, 8.6, 1.6, 4.1, 3.0, "kapasitas-frame");
 text(s, "±84 KB", 8.9, 1.85, 3.5, 0.9, { fontSize: 44, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
-text(s, "muat di satu frame 360×640: tiga warna per piksel, satu bit per warna", 8.9, 2.85, 3.5, 1.2);
-headBody(s, "Kelemahan LSB", "Meninggalkan pola statistik yang bisa dideteksi, dan rusak kalau video dikompres.", 0.6, 5.5, 12.1, 1.1, { headColor: C.accent4, size: 17 });
-
-// Angka dari HANDOFF_PERBANDINGAN_REPO.md: video kopdes, audio 5 detik, satu kali uji.
-s = slide("Dibandingkan dengan program lain di GitHub", "Kami membandingkan hasil kami dengan program sejenis yang kodenya terbuka di GitHub. Ukurannya RS Analysis, yaitu uji untuk mencari jejak LSB. Makin kecil angkanya, makin samar. Kode asal kami dari rafaeloliveira00, tetapi programnya error di NumPy versi baru sehingga tidak ada angkanya. Yang paling mirip dengan kami adalah stevejowett. Program itu sudah punya enkripsi dan posisi acak, tetapi framenya diisi penuh dari awal, jadi jejaknya sampai 90 persen. CryptoFrame membagi pesan ke separuh frame, tetapi video hasilnya terpotong jadi 126 frame. FrameSpread paling kecil di frame tertinggi. Kekurangannya, frame yang melewati batas paling banyak, dan rata-rata seluruh videonya setara stevejowett. Yang kami jalankan hanya fungsi penyisipannya, dengan enkripsi dari skrip kami sendiri.");
-table(s, ["Program", "Cara mengisi frame", "Perlindungan isi", "RS frame tertinggi", "RS seluruh video", "Frame di atas batas"], [
-  [B("rafaeloliveira00/Steganography (kode asal)"), "Berurutan, sampai penuh", "Urutan bit diacak", { text: "Tidak terukur: kode error di NumPy baru", options: { colspan: 3, italic: true, color: C.accent5 } }],
-  [B("stevejowett/Steganography"), "Posisi acak, diisi penuh dari awal", "AES-256-GCM", bad("90,1%"), "7,5%", "11 dari 251"],
-  [B("x011/CryptoFrame"), "Dibagi ke separuh frame", "Enkripsi", "16,3%", "9,1%", "125 dari 251"],
-  [hi("Kami: XOR + FrameSpread"), hi("Posisi acak, dibagi rata ke semua frame"), hi("XOR dengan SHA-256"), hi("11,7%"), hi("7,6%"), hi("234 dari 251")],
-], 0.6, 1.45, 12.1, [3.2, 2.9, 1.9, 1.4, 1.3, 1.4], { fontSize: 15, rowH: 0.62 });
-card(s, 0.6, 5.0, 5.9, 1.3, "pembeda");
-headBody(s, "Yang membedakan", "Bit dibagi rata ke semua frame, jadi tidak ada frame yang jejaknya menonjol.", 0.85, 5.13, 5.4, 1.1, { headColor: C.accent1 });
-card(s, 6.8, 5.0, 5.9, 1.3, "yang-sama");
-headBody(s, "Yang tidak lebih baik", "Jejak seluruh video setara stevejowett, dan lebih banyak frame melewati batas.", 7.05, 5.13, 5.4, 1.1, { headColor: C.accent4 });
-text(s, "Video Kopdes, audio 5 detik. RS = uji jejak LSB, makin kecil makin samar. Batas = 5,9% (video asli). CryptoFrame terpotong jadi 126 frame.", 0.6, 6.45, 12.1, 0.35, { fontSize: 13, italic: true, color: C.accent5 });
+text(s, "muat di satu frame 360×640: tiga warna per piksel, satu bit per warna", 8.9, 2.85, 3.5, 1.5, { fontSize: 18 });
+card(s, 0.6, 5.05, 12.1, 1.45, "kelemahan", C.accent4);
+text(s, [{ text: "Kelemahan LSB", options: { bold: true, fontSize: 22, breakLine: true } }, { text: "Meninggalkan pola statistik yang bisa dideteksi, dan rusak kalau video dikompres.", options: { fontSize: 20 } }], 0.9, 5.05, 11.5, 1.45, { color: C.background1, valign: "middle", paraSpaceAfter: 4 });
 
 const HYP = [["H1", "Kualitas video keempat metode hampir sama"], ["H2", "Audio kembali utuh pada AVI lossless"], ["H3", "Posisi acak paling sulit dideteksi"], ["H4", "Rusak setelah H.264, kecuali pada CRF 0"]];
-s = slide("Pertanyaan dan dugaan awal", "Empat pertanyaan ini kami tulis sebelum eksperimen, lengkap dengan hipotesisnya. Pertanyaan yang di bawah baru muncul setelah kami melihat hasil awal, jadi memang tidak punya hipotesis.");
+s = slide("Pertanyaan dan dugaan awal", "Tujuannya menyembunyikan audio supaya isinya tidak terbaca dan jejaknya sulit ditemukan. Empat pertanyaan ini kami tulis sebelum eksperimen, lengkap dengan hipotesisnya. Pertanyaan yang di bawah baru muncul setelah kami melihat hasil awal, jadi memang tidak punya hipotesis.");
+text(s, [B("Tujuan: ", C.accent1), { text: "menyembunyikan audio di video supaya isinya tidak terbaca dan jejaknya di setiap frame sulit ditemukan." }], 0.6, 1.4, 12.1, 0.75, { fontSize: 18 });
 table(s, ["", "Pertanyaan", "Hipotesis sebelum eksperimen"], [
   [B("H1", C.accent1), "Apakah cara mengolah audio memengaruhi kualitas video?", HYP[0][1]],
   [B("H2", C.accent1), "Apakah audio kembali sama persis?", HYP[1][1]],
   [B("H3", C.accent1), "Metode mana yang paling sulit dideteksi?", HYP[2][1]],
   [B("H4", C.accent1), "Apa yang terjadi kalau video dikompres?", HYP[3][1]],
-], 0.6, 1.6, 12.1, [0.9, 5.8, 5.4], { fontSize: 16, rowH: 0.6 });
-card(s, 0.6, 5.05, 12.1, 1.35, "pertanyaan-lanjutan");
-headBody(s, "Pertanyaan lanjutan, muncul setelah melihat hasil awal", "Bisakah jejak di setiap frame dikurangi tanpa mengorbankan kerahasiaan isi?", 0.9, 5.25, 11.5, 1.0, { headColor: C.accent1, size: 18 });
+], 0.6, 2.35, 12.1, [0.9, 5.8, 5.4], { fontSize: 16, rowH: 0.54 });
+text(s, "4 metode awal: sequential, bitshuffle, xor, randompos (dijelaskan di slide 6).", 0.6, 5.15, 12.1, 0.35, { fontSize: 14, italic: true, color: C.accent5 });
+card(s, 0.6, 5.6, 12.1, 1.15, "pertanyaan-lanjutan");
+headBody(s, "Pertanyaan lanjutan, muncul setelah melihat hasil awal", "Bisakah jejak di setiap frame dikurangi tanpa mengorbankan kerahasiaan isi?", 0.9, 5.7, 11.5, 0.95, { headColor: C.accent1, size: 18 });
 
 // === B. Mencari dasar =========================================================
 begin("Mencari dasar");
 s = slide("Data yang sama, lima jenis uji", "Kami memakai tiga video yang isinya berbeda. Kopdes berisi orang bicara dengan teks, danau tenang dengan banyak air dan langit, dan Shibuya ramai dengan banyak detail. Audio dan kuncinya sama untuk semua metode supaya adil. PSNR dan SSIM menilai kualitas gambar, sedangkan BER dan SHA-256 mengecek apakah audionya kembali utuh. Untuk deteksi kami pakai chi-square dan RS Analysis karena keduanya memang dibuat untuk mencari LSB. H.264 kami pilih karena paling umum di internet. Terakhir, uji kunci salah untuk melihat apakah isinya tetap rahasia.");
-card(s, 0.6, 1.5, 3.7, 5.1, "data-uji");
+card(s, 0.6, 1.5, 5.2, 5.2, "data-uji");
 text(s, [{ text: "Data uji", options: { bold: true, fontSize: 20, color: C.text2, breakLine: true } },
   { text: "3 video: Kopdes, danau, Shibuya. Masing-masing 10 detik, 250-251 frame, 230.400 piksel", options: { bullet: true, breakLine: true } },
   { text: "1 rekaman WAV, dipotong 1, 3, 5, dan 10 detik", options: { bullet: true, breakLine: true } },
   { text: "Hasil disimpan sebagai AVI lossless", options: { bullet: true, breakLine: true } },
-  { text: "Kunci benar 12345, kunci salah 54321", options: { bullet: true } }], 0.85, 1.75, 3.2, 3.6, { fontSize: 16, paraSpaceAfter: 7 });
-[["kopdes", 0.85, 0.44], ["danau", 1.37, 1.35], ["shibuya", 2.8, 1.35]].forEach(([v, x, w]) => s.addImage({ path: path.join(__dirname, `video_${v}.png`), x, y: 5.55, w, h: v === "kopdes" ? w * 16 / 9 : w * 9 / 16, altText: `Cuplikan video ${v}`, objectName: `video-${v}` }));
+  { text: "Kunci benar 12345, kunci salah 54321", options: { bullet: true } }], 0.85, 1.75, 4.7, 3.5, { fontSize: 18, paraSpaceAfter: 9 });
+[["kopdes", 0.85, 0.61], ["danau", 1.56, 1.93], ["shibuya", 3.59, 1.93]].forEach(([v, x, w]) => s.addImage({ path: path.join(__dirname, `video_${v}.png`), x, y: 5.35, w, h: v === "kopdes" ? w * 16 / 9 : w * 9 / 16, altText: `Cuplikan video ${v}`, objectName: `video-${v}` }));
 table(s, ["Uji", "Diukur dengan", "Kenapa dipakai"], [
   [B("S1 Kualitas"), "MSE, RMSE, PSNR, SSIM, R, Q", "Menilai apakah perubahan terlihat mata"],
   [B("S2 Keutuhan"), "BER dan SHA-256", "Audio harus kembali sama persis"],
@@ -186,7 +175,7 @@ table(s, ["Uji", "Diukur dengan", "Kenapa dipakai"], [
   [B("S4 Kompresi"), "BER setelah H.264, CRF 0, 18, 23, 28", "Format paling umum di internet"],
   [B("S5 Kunci salah"), "BER dengan kunci lain", "Mengukur kerahasiaan isi"],
   [B("Kapasitas"), "Byte maksimum dan bpp", "File WAV besar, jadi harus terbukti muat"],
-], 4.6, 1.5, 8.1, [1.7, 3.2, 3.2], { rowH: 0.68, fontSize: 15 });
+], 6.1, 1.5, 6.6, [1.5, 2.5, 2.6], { rowH: 0.74, fontSize: 14 });
 
 const info = { sequential: "Tidak diolah", bitshuffle: "Urutan bit di tiap byte diacak", xor: "Dienkripsi dengan deret acak dari kunci", randompos: "Tidak diolah, posisinya diacak di dalam frame" };
 const secret = { sequential: bad("0%: terbaca siapa saja"), bitshuffle: bad(`${fmt(D.wrong.bitshuffle)}%: bocor sebagian`), xor: good(`${fmt(D.wrong.xor)}%: acak penuh`), randompos: B(`${fmt(D.wrong.randompos)}%: tidak terbaca`) };
@@ -194,11 +183,12 @@ const avg = (a) => a.reduce((p, q) => p + q, 0) / a.length;
 s = slide("Kualitas sama, yang berbeda kerahasiaannya", "Kualitas video keempat metode sama, karena jumlah bit yang diganti juga sama. Audionya kembali utuh di semua percobaan. PSNR dan waktu di tabel ini dari video Kopdes, dan PSNR di dua video lain hampir sama. Bedanya ada di kolom terakhir, saat kuncinya salah. BER 50 persen berarti hasilnya sama saja dengan menebak, dan itu yang kami cari. Hanya XOR yang sampai ke sana.");
 table(s, ["Metode", "Cara mengolah audio", "PSNR", "Audio utuh", "Waktu sisip", "BER dengan kunci salah"],
   OLD.map(m => [B(m), info[m], `${fmt(avg(D.psnr[m]), 2)} dB`, "12 dari 12", `${fmt(D.time[m][0], 1)} detik`, secret[m]].map(c => m !== "xor" ? c : { text: c.text ?? c, options: { ...(c.options || {}), bold: true, fill: { color: C.background2 } } })),
-  0.6, 1.6, 12.1, [1.6, 3.9, 1.3, 1.3, 1.4, 2.6], { fontSize: 16, rowH: 0.68 });
+  0.6, 1.4, 12.1, [1.6, 3.9, 1.3, 1.3, 1.4, 2.6], { fontSize: 16, rowH: 0.68 });
 [["≥ 51,3 dB", "PSNR semua metode di tiga video. Di atas 40 dB, beda tidak terlihat mata."], ["48/48", "percobaan di tiga video mengembalikan audio yang sama persis."], ["± 50%", "BER semua metode setelah H.264 CRF 18-28: audio rusak total."]].forEach(([n, t], i) => {
-  text(s, n, 0.6 + i * 4.1, 5.35, 3.8, 0.65, { fontSize: 32, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
-  text(s, t, 0.6 + i * 4.1, 6.02, 3.7, 0.75, { fontSize: 15 });
+  text(s, n, 0.6 + i * 4.1, 5.15, 3.8, 0.65, { fontSize: 32, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
+  text(s, t, 0.6 + i * 4.1, 5.82, 3.7, 0.6, { fontSize: 15 });
 });
+text(s, "PSNR dan waktu di tabel dari video Kopdes.", 0.6, 6.55, 9, 0.3, { fontSize: 13, italic: true, color: C.accent5 });
 
 s = slide("XOR dipilih, tetapi pesannya masih ketahuan", "Kami memilih XOR karena isinya paling rahasia, sementara kualitas dan waktunya setara dengan yang lain. Masalahnya terlihat di grafik ini, yang menunjukkan frame dengan jejak paling besar di video Kopdes. Video asli paling tinggi sekitar 6 persen, sedangkan keempat metode di atas 80 persen. Angka di danau dan Shibuya lebih kecil, tetapi jaraknya ke video asli tetap jauh. Isinya memang tidak terbaca, tetapi orang bisa tahu ada pesan. Di chi-square, XOR dan randompos ketahuan di ketiga video. Sequential dan bitshuffle lolos di Kopdes dan danau, lalu ketahuan di Shibuya.");
 const cats = ["video asli", ...OLD];
@@ -239,22 +229,23 @@ text(s, [B("XOR + FrameSpread  "), { text: "Semua frame dipakai, masing-masing t
 strip(s, 0.6, 5.22, 0.85, 1.1, 0.17, "sebar");
 text(s, "Ilustrasi untuk audio 10 detik. 12 kotak mewakili 251 frame.", 0.6, 6.45, 12.1, 0.3, { fontSize: 13, italic: true, color: C.accent5 });
 
-function codePair(sl, L, R, rows, h) {
+const inti = (t) => t.split("\n").filter(l => l.trim() && !l.trim().startsWith("#")).join("\n"); // tanpa komentar dan baris kosong
+function codePair(sl, L, R, rows, h, size = 12) {
   [[0.6, L, C.accent2], [6.75, R, C.accent1]].forEach(([x, k, col], i) => {
     text(sl, [{ text: k.head, options: { bold: true, fontSize: 17, color: col } }, { text: `   ${k.file}`, options: { fontSize: 12, color: C.accent5 } }], x, 1.35, 5.95, 0.35, { valign: "middle" });
-    code(sl, k.code, x, 1.75, 5.95, h, 12, `kode-${i}`);
+    code(sl, k.code, x, 1.75, 5.95, h, size, `kode-${i}`);
   });
   table(sl, ["Bagian", L.head, R.head], rows.map(([k, a, b]) => [B(k), a, b]), 0.6, 1.75 + h + 0.2, 12.1, [2.1, 5.0, 5.0], { rowH: 0.42 });
 }
 s = slide("Yang berubah di kode hanya cara menempatkan bit", "Kode di kiri mengisi satu frame sampai penuh, baru pindah ke frame berikutnya. Kode di kanan menghitung dulu jatah tiap frame, lalu memilih posisi acak dari kunci. HEADER_BITS adalah 32 tempat pertama yang menyimpan panjang audio, jadi tidak boleh ditimpa. Enkripsinya sama persis. Kodenya kami sederhanakan sedikit supaya muat di slide.");
-codePair(s, { head: "XOR saja", file: "src/stego.py · _payload_slots()", code: SN.cmp_xor }, { head: "XOR + FrameSpread", file: "src/stego.py · _spread_slots()", code: SN.cmp_spread }, [
+codePair(s, { head: "XOR saja", file: "src/stego.py · _payload_slots()", code: inti(SN.cmp_xor) }, { head: "XOR + FrameSpread", file: "src/stego.py · _spread_slots()", code: inti(SN.cmp_spread) }, [
   ["Pembagian bit", "Satu frame sampai penuh, lalu lanjut", "Rata ke semua frame, selisih maksimal 1 bit"],
   ["Posisi di frame", "Berurutan dari piksel pertama", "Acak, dibuat dari kunci"],
-  ["Enkripsi isi", "XOR dengan deret acak SHA-256", "Sama persis"]], 3.0);
+  ["Enkripsi isi", "XOR dengan deret acak SHA-256", "Sama persis"]], 2.45, 13);
 
 // === D. Bukti =================================================================
 begin("Bukti");
-s = slide("Demo: audio kembali utuh, kunci salah gagal", "Ini hasil saat programnya dijalankan. Audio disisipkan, lalu diambil lagi, dan hash SHA-256-nya sama persis dengan file asli. Waktu kuncinya kami ganti dengan yang salah, awal file hasilnya bukan lagi penanda WAV, jadi tidak bisa diputar. Di kanan ada frame yang sama dari video asli dan video yang sudah berisi audio 10 detik. Teks terminalnya dipersingkat, versi lengkapnya ada di folder results/demo.");
+s = slide("Demo: audio kembali utuh, kunci salah gagal", "Ini hasil saat programnya dijalankan. Audio disisipkan, lalu diambil lagi, dan hash SHA-256-nya sama persis dengan file asli. Waktu kuncinya kami ganti dengan yang salah, awal file hasilnya bukan lagi penanda WAV, jadi tidak bisa diputar. Program menulis header_corrupt karena panjang audio di header ikut dienkripsi. Di kanan ada frame yang sama dari video asli dan video yang sudah berisi audio 5 detik. Teks terminalnya dipersingkat, versi lengkapnya ada di folder results/demo.");
 const line = (src, re) => src.split("\n").find(l => re.test(l));
 const sha = SN.term1.match(/SHA-256: (\w{16})/)[1], shaAsli = SN.term1.trim().split("\n").pop().slice(0, 16);
 if (sha !== shaAsli) throw new Error("hash demo tidak sama");
@@ -262,9 +253,9 @@ code(s, [
   "# 1. Sisipkan audio 5 detik", "$ python -m src.cli embed --method framespread --seed 12345 ...", line(SN.term1, /^Embed selesai/).replace(", codec", ",\n  codec"), "",
   "# 2. Ambil kembali dengan kunci yang benar", "$ python -m src.cli extract --key kunci.json ...", line(SN.term1, /^Extract selesai/).split(":")[0], `SHA-256 hasil : ${sha}...`, `SHA-256 asli  : ${shaAsli}...`, "",
   "# 3. Ambil dengan kunci salah (54321)", "$ python -m src.cli extract --key kunci_salah.json ...", line(SN.term2, /^Extract selesai/).split(":")[0],
-  "awal file asli  : b'RIFF....WAVE'", `awal file hasil : ${line(SN.term2, /^b'\\x/)}`].join("\n"), 0.6, 1.5, 7.3, 4.6, 13, "terminal");
-text(s, "Teks dipersingkat dari results/demo.", 0.6, 6.25, 7.3, 0.35, { fontSize: 13, italic: true, color: C.accent5 });
-[["frame_asli.png", "Video asli", C.text1], ["frame_stego.png", "Berisi audio 10 detik", C.accent1]].forEach(([f, l, col], i) => {
+  "awal file asli  : b'RIFF....WAVE'", `awal file hasil : ${line(SN.term2, /^b'\\x/)}`].join("\n"), 0.6, 1.5, 7.3, 4.6, 14, "terminal");
+text(s, [B("header_corrupt: "), { text: "panjang audio di header juga dienkripsi, jadi kunci salah menghasilkan panjang yang tidak masuk akal. " }, { text: "Teks terminal dipersingkat.", options: { italic: true, color: C.accent5 } }], 0.6, 6.2, 7.3, 0.6, { fontSize: 14 });
+[["frame_asli.png", "Video asli", C.text1], ["frame_stego.png", "Berisi audio 5 detik", C.accent1]].forEach(([f, l, col], i) => {
   const x = 8.2 + i * 2.35;
   s.addImage({ path: path.join(__dirname, f), x, y: 1.5, w: 2.15, h: 2.15 * 640 / 360, altText: `Frame 126, ${l}`, objectName: f });
   text(s, l, x, 5.42, 2.15, 0.35, { fontSize: 15, bold: true, color: col, align: "center" });
@@ -291,7 +282,21 @@ table(s, ["Uji", "Ukuran", "XOR saja", "XOR + FrameSpread", "Perubahan"], [
   [B("S5 Kunci salah"), "BER", `${fmt(D.wrong.xor)}%`, `${fmt(D.wrong.framespread)}%`, "Sama-sama rahasia"],
   [B("Waktu"), "Sisip / ambil", tX.map(v => fmt(v)).join(" / ") + " detik", tF.map(v => fmt(v)).join(" / ") + " detik", bad("2-3 kali lebih lama")],
 ], 0.6, 1.5, 12.1, [1.8, 3.1, 2.4, 2.5, 2.3], { fontSize: 15, rowH: 0.49 });
-text(s, "PSNR, RS, dan waktu: audio 10 detik. Chi-square, kompresi, dan kunci salah: audio 5 detik. Rentang RS dari tiga video, waktu dari Kopdes.", 0.6, 6.25, 12.1, 0.4, { fontSize: 13, italic: true, color: C.accent5 });
+text(s, "PSNR, RS, dan waktu: audio 10 detik. Chi-square, kompresi, dan kunci salah: audio 5 detik. RS dari tiga video; PSNR dan waktu dari Kopdes.", 0.6, 6.25, 12.1, 0.4, { fontSize: 13, italic: true, color: C.accent5 });
+
+// Angka dari HANDOFF_PERBANDINGAN_REPO.md: video kopdes, audio 5 detik, satu kali uji.
+s = slide("Dibandingkan dengan program lain di GitHub", "Terakhir, kami bandingkan dengan program sejenis yang kodenya terbuka di GitHub. Uji ini memakai audio 5 detik, jadi angka FrameSpread di sini 11,7 persen, berbeda dari 17,9 persen di slide sebelumnya yang memakai 10 detik. Kode asal kami dari rafaeloliveira00, tetapi versi GitHub-nya error di NumPy versi baru. Angka kode awal di slide cadangan berasal dari salinan milik kelompok. Yang paling mirip dengan kami adalah stevejowett. Program itu sudah punya enkripsi dan posisi acak, tetapi framenya diisi penuh dari awal, jadi jejaknya sampai 90 persen. CryptoFrame membagi pesan ke separuh frame, tetapi video hasilnya terpotong jadi 126 frame. FrameSpread paling kecil di frame tertinggi. Kekurangannya, frame yang melewati batas paling banyak, dan rata-rata seluruh videonya setara stevejowett. Yang kami jalankan hanya fungsi penyisipannya, dengan enkripsi dari skrip kami sendiri.");
+table(s, ["Program", "Cara mengisi frame", "Perlindungan isi", "RS frame tertinggi", "RS seluruh video", "Frame di atas batas"], [
+  [B("rafaeloliveira00/Steganography (kode asal)"), "Berurutan, sampai penuh", "Urutan bit diacak", { text: "Versi GitHub error di NumPy baru. Angka di slide 20 dari salinan kelompok.", options: { colspan: 3, italic: true, color: C.accent5 } }],
+  [B("stevejowett/Steganography"), "Posisi acak, diisi penuh dari awal", "AES-256-GCM", bad("90,1%"), "7,5%", "11 dari 251"],
+  [B("x011/CryptoFrame"), "Dibagi ke separuh frame", "Enkripsi", "16,3%", "9,1%", "125 dari 251"],
+  [hi("Kami: XOR + FrameSpread"), hi("Posisi acak, dibagi rata ke semua frame"), hi("XOR dengan SHA-256"), hi("11,7%"), hi("7,6%"), hi("234 dari 251")],
+], 0.6, 1.45, 12.1, [3.2, 2.9, 1.9, 1.4, 1.3, 1.4], { fontSize: 15, rowH: 0.62 });
+card(s, 0.6, 5.0, 5.9, 1.3, "pembeda");
+headBody(s, "Yang membedakan", "Bit dibagi rata ke semua frame, jadi tidak ada frame yang jejaknya menonjol.", 0.85, 5.13, 5.4, 1.1, { headColor: C.accent1 });
+card(s, 6.8, 5.0, 5.9, 1.3, "yang-sama");
+headBody(s, "Yang tidak lebih baik", "Jejak seluruh video setara stevejowett, dan lebih banyak frame melewati batas.", 7.05, 5.13, 5.4, 1.1, { headColor: C.accent4 });
+text(s, [B("Audio 5 detik, video Kopdes (slide 12 dan 13 memakai 10 detik). "), { text: "Batas = 5,9% (video asli). CryptoFrame terpotong jadi 126 frame." }], 0.6, 6.45, 12.1, 0.35, { fontSize: 13, italic: true, color: C.accent5 });
 
 // === E. Penutup ===============================================================
 begin("Penutup");
@@ -304,7 +309,8 @@ s = slide("Batasan yang perlu diketahui", "Pesannya masih bisa dideteksi, teruta
   card(s, x, y, 5.9, 1.7, `batasan-${i}`);
   headBody(s, h, b, x + 0.3, y + 0.2, 5.3, 1.35, { headColor: C.accent4, size: 17 });
 });
-text(s, "Untuk kasus yang berisiko, metode ini belum layak dipakai.", 0.6, 5.65, 12.1, 0.45, { fontSize: 18, bold: true });
+card(s, 0.6, 5.55, 12.1, 0.95, "pita-batasan", C.text2);
+text(s, "Untuk kasus yang berisiko, metode ini belum layak dipakai.", 0.9, 5.55, 11.5, 0.95, { fontSize: 22, bold: true, color: C.background1, valign: "middle" });
 
 s = slide("Kesimpulan", "Cara mengolah audio tidak mengubah kualitas video, tetapi mengubah kerahasiaannya. XOR paling baik di sini, tetapi mudah dideteksi. Setelah ditambah FrameSpread, isinya tetap rahasia dan jejak tertinggi per frame turun lima sampai tujuh kali di ketiga video. Rata-rata seluruh video tidak turun, jadi pesannya masih bisa dideteksi. Dari empat hipotesis, tiga diterima. H3 ditolak karena posisi acak ternyata juga ketahuan, dan dari situ muncul ide menyebar audio ke semua frame. Terima kasih.", "GELAP");
 text(s, [{ text: "XOR merahasiakan isi. FrameSpread menyamarkan jejak di setiap frame.", options: { bold: true } }], 0.8, 1.6, 11.7, 0.55, { fontSize: 22, color: C.accent6 });
@@ -313,6 +319,7 @@ s.addTable([...HYP.map(([k, h], i) => [B(k, C.background1), { text: h, options: 
   { x: 7.4, y: 2.45, w: 5.1, colW: [0.6, 3.4, 1.1], fontSize: 14, rowH: 0.52, border: { type: "none" }, valign: "middle", margin: [0.03, 0.05, 0.03, 0.05], objectName: "status-hipotesis" });
 text(s, [{ text: "Saran: ", options: { bold: true, color: C.accent6 } }, { text: "uji lebih banyak video dan audio, pakai kunci yang panjang dan acak, dan coba DCT supaya tahan kompresi." }], 0.8, 5.05, 11.7, 0.45, { fontSize: 18, color: C.background1 });
 strip(s, 0.8, 5.95, 0.5, 0.85, 0.12, "sebar", true);
+text(s, "Terima kasih", 8.6, 5.95, 3.9, 0.85, { fontSize: 30, bold: true, color: C.background1, fontFace: THEME.headFontFace, align: "right", valign: "middle" });
 
 // === Cadangan =================================================================
 begin("Cadangan");
@@ -366,7 +373,7 @@ text(s, [
 ].flatMap(([q, a], i, all) => [{ text: q, options: { bold: true, color: C.accent1, breakLine: true } }, { text: a, options: { breakLine: i < all.length - 1, paraSpaceAfter: 8 } }]), 6.7, 1.45, 6.0, 5.2, { fontSize: 15 });
 
 (async () => {
-  const out = path.resolve(__dirname, "..", "framespread_v4.pptx");
+  const out = path.resolve(__dirname, "..", "framespread_v5.pptx");
   await pres.writeFile({ fileName: out });
   await require(process.argv[2]).applyTheme(out, THEME);
   console.log(out);

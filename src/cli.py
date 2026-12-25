@@ -1,6 +1,6 @@
 """Perintah embed / extract.
 
-    python -m src.cli embed   --cover c.mp4 --audio a.wav [--method framespread] --seed 12345 --out s.avi --key keys/s.json
+    python -m src.cli embed   --cover c.mp4 --audio a.wav [--method framespread-v2] --seed 12345 --out s.avi --key keys/s.json
     python -m src.cli extract --stego s.avi --key keys/s.json --out hasil.wav
 
 Dengan --method framespread-aes, --seed tidak dipakai dan password diminta lewat terminal.
@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import metrics, pipeline, secure, stego
+from . import metrics, pipeline, secure, stego, v2
 
 
 def _new_password():
@@ -28,7 +28,7 @@ def main(argv=None):
     e = sub.add_parser("embed", help="sisipkan file audio ke video")
     e.add_argument("--cover", required=True)
     e.add_argument("--audio", required=True)
-    e.add_argument("--method", default="framespread", choices=(*stego.METHODS, secure.METHOD), help="default: framespread")
+    e.add_argument("--method", default=v2.METHOD, choices=(*stego.METHODS, v2.METHOD, secure.METHOD), help=f"default: {v2.METHOD}")
     e.add_argument("--seed", type=int, help="wajib, kecuali untuk framespread-aes")
     e.add_argument("--out", required=True, help="video stego, sebaiknya .avi")
     e.add_argument("--key", required=True, help="file kunci JSON yang dibuat")
@@ -47,7 +47,10 @@ def main(argv=None):
             Path(args.key).parent.mkdir(parents=True, exist_ok=True)
             password = _new_password() if args.method == secure.METHOD else None
             t0 = time.perf_counter()
-            if password is None:
+            if args.method == v2.METHOD:
+                res = v2.embed_file(args.cover, args.audio, args.seed, args.out)
+                key = res.key
+            elif password is None:
                 res = pipeline.embed_file(args.cover, args.audio, args.method, args.seed, args.out)
                 key = res.key
             else:
@@ -62,13 +65,15 @@ def main(argv=None):
             if secure.is_key_file(args.key):
                 data = secure.extract_file(args.stego, secure.load_key(args.key), getpass.getpass("Password: "))
                 status = "ok"
+            elif v2.is_key_file(args.key):
+                data, status = v2.extract_file(args.stego, stego.Key.load(args.key)), "ok"
             else:
                 data, status = pipeline.extract_file(args.stego, stego.Key.load(args.key))
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.out).write_bytes(data)
             print(f"Extract selesai ({status}): {len(data)} byte ke {args.out}")
             print(f"SHA-256: {metrics.sha256(data)}")
-    except (stego.CapacityError, secure.PasswordError, RuntimeError, FileNotFoundError) as err:
+    except (stego.CapacityError, secure.PasswordError, v2.ExtractError, RuntimeError, FileNotFoundError) as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
     return 0

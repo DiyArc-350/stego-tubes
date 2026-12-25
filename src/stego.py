@@ -24,7 +24,7 @@ import numpy as np
 
 HEADER_BITS = 32
 METHODS = ("sequential", "bitshuffle", "xor", "randompos", "framespread")
-SPREAD = ("framespread", "framespread-aes")  # framespread-aes: payload sudah dienkripsi oleh secure.py
+SPREAD = ("framespread", "framespread-aes", "framespread-v2")  # aes: payload sudah dienkripsi secure.py; v2: lewat v2.py
 
 
 class CapacityError(ValueError):
@@ -102,7 +102,7 @@ def _byte_perms(key, n) -> np.ndarray:
 
 
 def _encode(data: np.ndarray, key) -> np.ndarray:
-    if key.method in ("xor", "framespread"):
+    if key.method in ("xor", "framespread", "framespread-v2"):
         return data ^ _keystream(key.seed, len(data))
     if key.method == "bitshuffle":
         bits = np.unpackbits(data[:, None], axis=1)
@@ -113,7 +113,7 @@ def _encode(data: np.ndarray, key) -> np.ndarray:
 
 
 def _decode(data: np.ndarray, key) -> np.ndarray:
-    if key.method in ("xor", "framespread"):
+    if key.method in ("xor", "framespread", "framespread-v2"):
         return data ^ _keystream(key.seed, len(data))
     if key.method == "bitshuffle":
         bits = np.unpackbits(data[:, None], axis=1)

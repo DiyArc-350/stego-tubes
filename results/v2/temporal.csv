@@ -1,0 +1,7 @@
+video,method,median_asli,median_stego,auc
+danau,framespread,0.575,0.661,0.769
+kopdes,framespread,0.337,0.426,0.694
+danau,v2,0.575,0.637,0.715
+kopdes,v2,0.337,0.400,0.645
+shibuya,framespread,1.132,1.200,0.615
+shibuya,v2,1.132,1.183,0.585
