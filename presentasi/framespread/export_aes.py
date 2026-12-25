@@ -2,7 +2,7 @@
 
     python presentasi/framespread/export_aes.py
 
-Butuh results/v2/aes_*.csv (experiments.v2_aes), results/v2/waktu.csv, dan results/demo/stego.avi.
+Butuh results/v2/aes_*.csv (experiments.v2_aes), kapasitas_aes_*.csv (experiments.v2_kapasitas), waktu.csv, dan results/demo/stego.avi.
 """
 import json
 import sys
@@ -22,6 +22,8 @@ for v, r in summary.items():
     bad = [k for k, x in r.items() if (k.startswith("exact") or k.endswith("rejected")) and x is not True]
     assert not bad, f"{v}: {bad}"
 waktu = pd.read_csv("results/v2/waktu.csv").query("metode == 'v2-aes'")
+kapasitas = pd.concat([pd.read_csv(f"results/v2/kapasitas_aes_{v}.csv") for v in VIDEOS])
+assert kapasitas[["exact", "oversize_rejected"]].all(axis=None)
 cover, stego = (videoio.read_frames(f, 6)[5] for f in ("data/cover/kopdes.mp4", "results/demo/stego.avi"))
 changed = (cover != stego).any(axis=2)
 peta = np.full((*changed.shape, 3), (53, 24, 74), np.uint8)
@@ -30,4 +32,5 @@ imsave(HERE / "v6/demo_aes.png", stego, check_contrast=False)
 imsave(HERE / "v6/peta_aes.png", peta, check_contrast=False)
 (HERE / "aes_data.json").write_text(json.dumps({
     "rs": {v: pd.read_csv(f"results/v2/aes_rs_{v}.csv")["aes"].tolist() for v in VIDEOS},
-    "exp": summary, "changed": float(changed.mean() * 100), "waktu": waktu.to_dict(orient="records")}), encoding="utf-8")
+    "exp": summary, "changed": float(changed.mean() * 100), "waktu": waktu.to_dict(orient="records"),
+    "kapasitas": json.loads(kapasitas.to_json(orient="records"))}), encoding="utf-8")

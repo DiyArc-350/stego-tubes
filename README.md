@@ -67,9 +67,10 @@ semua metode, karena nama metodenya ada di file kunci.
 .venv\Scripts\python -m experiments.v2_retest kopdes
 .venv\Scripts\python -m experiments.v2_waktu
 .venv\Scripts\python -m experiments.v2_aes kopdes
+.venv\Scripts\python -m experiments.v2_kapasitas kopdes
 ```
 
-`v2_experiment`, `v2_retest`, dan `v2_aes` menimpa CSV di
+`v2_experiment`, `v2_retest`, `v2_aes`, dan `v2_kapasitas` menimpa CSV di
 `results/v2/`; dua lainnya hanya mencetak hasil. `v2_retest` butuh rekaman di `data/baru/v2/`, yang tidak
 ikut di repo. Baris pembanding stevejowett hanya dibuat bila folder repo itu diberikan sebagai argumen kedua.
 Kolom `auc_*` menunjukkan seberapa baik satu detektor membedakan frame asli dan frame stego: 0,5 berarti
@@ -142,7 +143,9 @@ FFmpeg ada di satu tempat.
   piksel pertama selalu termodifikasi secara berurutan; pengaruhnya pada chi-square sangat kecil.
 - **Kapasitas.** frame x tinggi x lebar x 3 bit, dikurangi 32 bit header. Payload yang melebihi
   kapasitas ditolak dengan pesan error. Pada `framespread` batasnya frame x (slot - 32) bit, karena
-  semua frame mendapat bagian yang sama dengan frame 0.
+  semua frame mendapat bagian yang sama dengan frame 0. Satu frame 360p memuat 86.396 byte, sekitar 0,49
+  detik audio WAV stereo 44,1 kHz 16-bit. Video uji 10 detik memuat sekitar 122 detik; dengan zlib bisa lebih,
+  tergantung audionya (209 detik untuk musik uji). Hasil uji `framespread-v2-aes`: `results/v2/kapasitas_aes_*.csv`.
 - **Metode = transformasi byte + tata letak slot.**
 
   | Metode | Transformasi byte | Tata letak slot |

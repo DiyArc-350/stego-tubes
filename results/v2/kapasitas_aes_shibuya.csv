@@ -1,0 +1,3 @@
+video,isi,frame,byte_per_frame,kapasitas_byte,payload_byte,detik,exact,oversize_rejected,rs_max,rs_max_asli
+shibuya,acak,250,86396,21599000,21590812,122.39689342403628,True,True,3.766782407407407,1.5497685185185184
+shibuya,musik,250,86396,21599000,36878312,209.06072562358275,True,True,3.57638888888889,1.5497685185185184

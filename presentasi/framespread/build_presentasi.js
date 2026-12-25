@@ -179,6 +179,29 @@ s = slide("Alur lengkap: sisipkan, lalu ambil kembali", "Baris atas untuk menyis
 });
 text(s, [B("Oranye", C.accent2), { text: " = baru dibanding versi 1.   " }, B("Password salah", C.accent4), { text: " = program berhenti, tidak ada file yang ditulis." }], 0.6, 6.4, 12.1, 0.4, { fontSize: 16 });
 
+s = slide("Satu frame memuat 0,49 detik audio", "Kapasitas dihitung per frame. Satu frame berisi 640 kali 360 piksel, tiap piksel punya tiga warna, dan tiap warna menyimpan satu bit. Totalnya 691.200 bit. Program menyisihkan 32 bit per frame untuk header, jadi sisanya 86.396 byte, setara 0,49 detik audio WAV. Video uji 10 detik punya 250 sampai 251 frame, jadi muat sekitar 122 detik audio. Ini angka aman untuk audio apa pun yang tidak bisa dikecilkan. Kalau audionya mudah dikompres zlib, muatnya lebih banyak: musik uji kami sampai 209 detik. Semuanya kami uji sampai penuh di tiga video: data kembali sama persis, dan data yang melebihi batas ditolak. Audio 10 detik di uji kami hanya memakai sekitar 6 persen dari tiap frame.");
+const cap = (isi) => A.kapasitas.filter(r => r.isi === isi), F = cap("acak")[0].byte_per_frame, WAV = 176400; // byte per detik
+const id = (n) => n.toString().replace(/\B(?=(\d{3})+$)/g, "."), pakai = 100 * A.exp.kopdes.payload / A.kapasitas.find(r => r.video === "kopdes").kapasitas_byte;
+const lo = (isi) => Math.floor(Math.min(...cap(isi).map(r => r.detik)));
+if (fmt(F / WAV, 2) !== "0,49" || F !== 86396) throw new Error("kapasitas per frame berubah");
+[["640 × 360", "piksel"], ["3", "warna (R, G, B)"], ["1 bit", "per warna"], [id(640 * 360 * 3), "bit per frame"]].forEach(([n, l], i) => {
+  const x = 0.6 + i * 3.1, last = i === 3;
+  card(s, x, 1.45, 2.8, 1.3, `hitung-${i}`, last ? C.accent1 : C.background2);
+  text(s, [{ text: n, options: { bold: true, fontSize: 26, breakLine: true } }, { text: l, options: { fontSize: 16 } }], x, 1.45, 2.8, 1.3, { align: "center", valign: "middle", color: last ? C.background1 : C.text2 });
+  if (i < 3) text(s, i === 2 ? "=" : "×", x + 2.8, 1.45, 0.3, 1.3, { fontSize: 24, bold: true, align: "center", valign: "middle", color: C.accent5 });
+});
+[["Tiap frame", `${id(F)} byte`, `sekitar ${fmt(F / WAV, 2)} detik audio`, C.accent2], ["Seluruh video (250-251 frame)", `${fmt(Math.min(...cap("acak").map(r => r.kapasitas_byte)) / 1e6)} MB`, `sekitar ${lo("acak")} detik audio`, C.accent3]].forEach(([h, n, b, col], i) => {
+  const x = 0.6 + i * 6.2;
+  card(s, x, 3.0, 5.9, 2.0, `kapasitas-${i}`, col);
+  text(s, h, x + 0.3, 3.12, 5.3, 0.4, { fontSize: 18, bold: true, color: C.background1 });
+  big(s, n, x + 0.3, 3.5, 5.3, C.background1, 38, 0.8);
+  text(s, b, x + 0.3, 4.35, 5.3, 0.45, { fontSize: 20, color: C.background1 });
+});
+text(s, [B("Audio uji 10 detik "), { text: `memakai sekitar ${fmt(pakai, 0)}% dari tiap frame:` }], 0.6, 5.25, 12.1, 0.38, { fontSize: 18 });
+s.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: 5.72, w: 12.1, h: 0.42, fill: { color: C.accent6 }, line: { type: "none" }, objectName: "frame-penuh" });
+s.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: 5.72, w: 12.1 * pakai / 100, h: 0.42, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "frame-terpakai" });
+note(s, `Video 360p, WAV stereo 44,1 kHz 16-bit, sudah dikurangi header 32 bit per frame. Dengan zlib bisa lebih: musik uji muat ${lo("musik")} detik.`, 6.4);
+
 // === Hasil ====================================================================
 begin("Hasil");
 s = slide("Tiga pertanyaan diuji di tiga video", "Kami menguji FrameSpread v2-AES dengan tiga pertanyaan, masing-masing dengan satu alat ukur. Videonya sengaja berbeda: Kopdes punya teks, danau tenang, Shibuya ramai. Tiap klip 10 detik. Audionya satu rekaman musik dan dua rekaman suara. Pembandingnya LSB biasa dan video asli.");

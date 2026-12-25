@@ -1,0 +1,3 @@
+video,isi,frame,byte_per_frame,kapasitas_byte,payload_byte,detik,exact,oversize_rejected,rs_max,rs_max_asli
+kopdes,acak,251,86396,21685396,21675604,122.87757369614512,True,True,2.3072916666666665,5.41666666666667
+kopdes,musik,251,86396,21685396,36986736,209.67537414965986,True,True,2.144097222222224,5.41666666666667
