@@ -1,4 +1,4 @@
-"""Ekspor results/*.csv ke data.json yang dibaca build.js.
+"""Ekspor results/*.csv ke data.json yang dibaca build_presentasi.js.
 
     python presentasi/build/export_data.py
 """

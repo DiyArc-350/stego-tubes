@@ -45,9 +45,9 @@ def test_cli(tmp_path):
     videoio.write_lossless(cover, FRAMES)
     wav.write_bytes(PAYLOAD)
     extract = ["extract", "--stego", str(s), "--key", str(k), "--out", str(o)]
-    assert cli.main(["embed", "--cover", str(cover), "--audio", str(wav), "--seed", "12345",
+    assert cli.main(["embed", "--cover", str(cover), "--audio", str(wav), "--method", v2.METHOD, "--seed", "12345",
                      "--out", str(s), "--key", str(k)]) == 0
-    assert v2.is_key_file(k)  # metode default
+    assert v2.is_key_file(k)
     assert cli.main(extract) == 0 and o.read_bytes() == PAYLOAD
     o.unlink()
     k.write_text(k.read_text().replace("12345", "54321"))

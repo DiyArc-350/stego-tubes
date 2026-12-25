@@ -1,0 +1,2 @@
+video,method,exact,exact_suara_kopdes,exact_suara_shibuya,wrong_password_rejected,h264_crf18_rejected,payload,psnr,rs_max,rs_video,over,auc_rs,auc_hcf,auc_flat,auc_temporal,embed_s,extract_s
+danau,framespread-v2-aes,True,True,True,True,True,1262645,63.472915293690306,1.0017361111111123,0.09127314814814819,0,0.504312,0.568624,0.757488,0.7145368623086724,9.664258500008145,9.535094999999274

@@ -1,9 +1,12 @@
-$ python -m src.cli embed --cover data/cover/kopdes.mp4 --audio data/audio/a10.wav --seed 12345 --out results/demo/stego.avi --key results/demo/kunci.json
-Embed selesai dalam 9.70 s: 251 frame dipakai, codec ffv1, PSNR 63.49 dB, SSIM 0.99975
+$ python -m src.cli embed --cover data/cover/kopdes.mp4 --audio data/audio/a10.wav --out results/demo/stego.avi --key results/demo/kunci.json
+Password baru: 
+Ulangi password: 
+Embed selesai dalam 8.77 s: 251 frame dipakai, codec ffv1, PSNR 63.49 dB, SSIM 0.99975
 Video stego: results/demo/stego.avi
 Kunci: results/demo/kunci.json
 
 $ python -m src.cli extract --stego results/demo/stego.avi --key results/demo/kunci.json --out results/demo/hasil.wav
+Password: 
 Extract selesai (ok): 1764044 byte ke results/demo/hasil.wav
 SHA-256: 8375154fa11bb931d677878a5a1781f0788dc227bc217c81fe7c37f735b4bb92
 

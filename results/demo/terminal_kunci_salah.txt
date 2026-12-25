@@ -1,3 +1,4 @@
-$ python -m src.cli extract --stego results/demo/stego.avi --key results/demo/kunci_salah.json --out results/demo/hasil_salah.wav
-Error: Kunci salah atau video rusak
+$ python -m src.cli extract --stego results/demo/stego.avi --key results/demo/kunci.json --out results/demo/hasil_salah.wav
+Password: 
+Error: Password salah, atau video/file kunci sudah berubah. Tidak ada file yang ditulis.
 kode keluar: 1

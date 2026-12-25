@@ -24,7 +24,8 @@ import numpy as np
 
 HEADER_BITS = 32
 METHODS = ("sequential", "bitshuffle", "xor", "randompos", "framespread")
-SPREAD = ("framespread", "framespread-aes", "framespread-v2")  # aes: payload sudah dienkripsi secure.py; v2: lewat v2.py
+# *-aes: payload sudah dienkripsi secure.py; framespread-v2: lewat v2.py
+SPREAD = ("framespread", "framespread-aes", "framespread-v2", "framespread-v2-aes")
 
 
 class CapacityError(ValueError):

@@ -1,9 +1,9 @@
 """Perintah embed / extract.
 
-    python -m src.cli embed   --cover c.mp4 --audio a.wav [--method framespread-v2] --seed 12345 --out s.avi --key keys/s.json
+    python -m src.cli embed   --cover c.mp4 --audio a.wav [--method framespread-v2-aes] --out s.avi --key keys/s.json
     python -m src.cli extract --stego s.avi --key keys/s.json --out hasil.wav
 
-Dengan --method framespread-aes, --seed tidak dipakai dan password diminta lewat terminal.
+Metode default framespread-v2-aes dan framespread-aes meminta password lewat terminal. Metode lain memakai --seed.
 """
 import argparse
 import getpass
@@ -28,8 +28,8 @@ def main(argv=None):
     e = sub.add_parser("embed", help="sisipkan file audio ke video")
     e.add_argument("--cover", required=True)
     e.add_argument("--audio", required=True)
-    e.add_argument("--method", default=v2.METHOD, choices=(*stego.METHODS, v2.METHOD, secure.METHOD), help=f"default: {v2.METHOD}")
-    e.add_argument("--seed", type=int, help="wajib, kecuali untuk framespread-aes")
+    e.add_argument("--method", default=secure.METHOD_V2, choices=(*stego.METHODS, v2.METHOD, *secure.METHODS), help=f"default: {secure.METHOD_V2}")
+    e.add_argument("--seed", type=int, help="wajib, kecuali untuk metode AES")
     e.add_argument("--out", required=True, help="video stego, sebaiknya .avi")
     e.add_argument("--key", required=True, help="file kunci JSON yang dibuat")
 
@@ -39,13 +39,15 @@ def main(argv=None):
     x.add_argument("--out", required=True)
 
     args = parser.parse_args(argv)
-    if args.command == "embed" and (args.seed is None) != (args.method == secure.METHOD):
-        parser.error(f"--seed wajib untuk semua metode, kecuali {secure.METHOD} yang memakai password")
+    if args.command == "embed" and args.method in secure.METHODS and args.seed is not None:
+        parser.error(f"{args.method} memakai password, bukan --seed. Untuk memakai seed, pilih --method {v2.METHOD}")
+    if args.command == "embed" and args.method not in secure.METHODS and args.seed is None:
+        parser.error(f"--seed wajib untuk {args.method}")
     try:
         if args.command == "embed":
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.key).parent.mkdir(parents=True, exist_ok=True)
-            password = _new_password() if args.method == secure.METHOD else None
+            password = _new_password() if args.method in secure.METHODS else None
             t0 = time.perf_counter()
             if args.method == v2.METHOD:
                 res = v2.embed_file(args.cover, args.audio, args.seed, args.out)
@@ -54,7 +56,7 @@ def main(argv=None):
                 res = pipeline.embed_file(args.cover, args.audio, args.method, args.seed, args.out)
                 key = res.key
             else:
-                res, key = secure.embed_file(args.cover, args.audio, password, args.out)
+                res, key = secure.embed_file(args.cover, args.audio, password, args.out, args.method)
             elapsed = time.perf_counter() - t0
             key.save(args.key)
             q = metrics.frame_quality(res.cover_frames, res.stego_frames)

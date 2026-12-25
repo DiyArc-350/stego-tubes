@@ -7,7 +7,8 @@ kompresi ulang H.264.
 
 Dari hasil itu dibuat metode kelima, `framespread`: isi audio dienkripsi seperti `xor`, lalu bitnya
 dibagi rata ke semua frame. Versi keduanya, `framespread-v2`, menambahkan kompresi zlib dan LSB matching
-supaya jejak RS mendekati video asli. `framespread-v2` adalah metode utama dan default program.
+supaya jejak RS mendekati video asli. `framespread-v2-aes` mengganti XOR di versi itu dengan AES-256-GCM, dan
+menjadi metode utama sekaligus default program.
 
 Kode dikembangkan dari
 [rafaeloliveira00/Steganography](https://github.com/rafaeloliveira00/Steganography), lalu ditulis ulang
@@ -32,7 +33,7 @@ python -m venv .venv
 
 ```
 .venv\Scripts\python -m pytest
-.venv\Scripts\python -m src.cli embed   --cover data\cover\kopdes.mp4 --audio data\audio\a5.wav --seed 12345 --out out\a.avi --key keys\a.json
+.venv\Scripts\python -m src.cli embed   --cover data\cover\kopdes.mp4 --audio data\audio\a5.wav --out out\a.avi --key keys\a.json
 .venv\Scripts\python -m src.cli extract --stego out\a.avi --key keys\a.json --out out\a_extracted.wav
 .venv\Scripts\python -m experiments.run_all --cover kopdes
 .venv\Scripts\python -m experiments.run_all --cover danau --out results\per_cover\danau
@@ -40,20 +41,23 @@ python -m venv .venv
 .venv\Scripts\python -m experiments.extra_metrics data\cover\danau.mp4 "data\baru\Jet Crash..mp3.mp3" results\per_cover\danau
 ```
 
-`--method` boleh dihilangkan: metode default adalah `framespread-v2`, metode utama program ini. Jejak RS-nya
-mendekati video asli, dan kunci yang salah ditolak tanpa menulis file. Kekurangannya, seluruh video dimuat ke
-memori dan prosesnya lebih lambat. Metode lain tetap bisa dipilih dengan `--method sequential`, `bitshuffle`,
-`xor`, `randompos`, atau `framespread`. Contoh hasil v2 ada di `results/demo/`.
+`--method` boleh dihilangkan: metode default adalah `framespread-v2-aes`, metode utama program ini. Password
+(minimal 12 karakter) diketik di terminal dan tidak disimpan di file kunci, jadi harus dikirim lewat jalur
+terpisah. Password yang hilang tidak bisa dipulihkan. Password salah atau data yang berubah ditolak tanpa
+menulis file. Kekurangannya, seluruh video dimuat ke memori dan prosesnya lebih lambat.
 
-### Memakai AES-256-GCM
+Contoh hasilnya ada di `results/demo/`. Password contoh itu `demo-keamanan-informasi`, sengaja dibuka untuk demo;
+jangan dipakai untuk pesan sungguhan.
+
+### Memakai metode lain
 
 ```
-.venv\Scripts\python -m src.cli embed   --cover data\cover\kopdes.mp4 --audio data\audio\a5.wav --method framespread-aes --out out\a.avi --key keys\a.json
-.venv\Scripts\python -m src.cli extract --stego out\a.avi --key keys\a.json --out out\a_extracted.wav
+.venv\Scripts\python -m src.cli embed   --cover data\cover\kopdes.mp4 --audio data\audio\a5.wav --method framespread-v2 --seed 12345 --out out\a.avi --key keys\a.json
 ```
 
-Metode ini tidak memakai `--seed`. Password (minimal 12 karakter) diketik di terminal dan tidak disimpan
-di file kunci, jadi harus dikirim lewat jalur terpisah. Password yang hilang tidak bisa dipulihkan.
+`sequential`, `bitshuffle`, `xor`, `randompos`, `framespread`, dan `framespread-v2` memakai `--seed`, bukan
+password. `framespread-aes` memakai password, tetapi tanpa zlib dan LSB matching. Perintah `extract` sama untuk
+semua metode, karena nama metodenya ada di file kunci.
 
 ### Menguji FrameSpread v2
 
@@ -62,9 +66,10 @@ di file kunci, jadi harus dikirim lewat jalur terpisah. Password yang hilang tid
 .venv\Scripts\python -m experiments.v2_temporal kopdes
 .venv\Scripts\python -m experiments.v2_retest kopdes
 .venv\Scripts\python -m experiments.v2_waktu
+.venv\Scripts\python -m experiments.v2_aes kopdes
 ```
 
-`v2_experiment` dan `v2_retest` menimpa CSV di
+`v2_experiment`, `v2_retest`, dan `v2_aes` menimpa CSV di
 `results/v2/`; dua lainnya hanya mencetak hasil. `v2_retest` butuh rekaman di `data/baru/v2/`, yang tidak
 ikut di repo. Baris pembanding stevejowett hanya dibuat bila folder repo itu diberikan sebagai argumen kedua.
 Kolom `auc_*` menunjukkan seberapa baik satu detektor membedakan frame asli dan frame stego: 0,5 berarti
@@ -105,7 +110,7 @@ Catatan:
 |---|---|
 | `src/videoio.py` | satu-satunya modul yang memanggil FFmpeg: `probe`, `read_frames`, `write_lossless`, `reencode` |
 | `src/stego.py` | inti tanpa I/O: header, urutan slot, lima metode, `embed`/`extract` |
-| `src/secure.py` | `framespread-aes`: scrypt, AES-256-GCM, file kunci tanpa rahasia |
+| `src/secure.py` | `framespread-aes` dan `framespread-v2-aes`: scrypt, AES-256-GCM, file kunci tanpa rahasia |
 | `src/v2.py` | `framespread-v2`: zlib, sebar rata, LSB matching |
 | `src/detect.py` | detektor HCF dan area polos, untuk menguji LSB matching |
 | `src/pipeline.py` | embed/extract tingkat file, dipakai bersama oleh CLI dan eksperimen |
@@ -149,6 +154,7 @@ FFmpeg ada di satu tempat.
   | `framespread` | sama dengan `xor` | bit dibagi rata ke semua frame, posisi acak di tiap frame |
   | `framespread-aes` | AES-256-GCM (tambah tag 16 byte) | sama dengan `framespread` |
   | `framespread-v2` | zlib, lalu sama dengan `xor` | sama dengan `framespread`, piksel diubah +1/-1 secara acak |
+  | `framespread-v2-aes` | zlib, lalu AES-256-GCM (tambah tag 16 byte) | sama dengan `framespread-v2` |
 
   Keystream memakai SHA-256 mode counter, bukan RNG NumPy, supaya hasilnya tidak bergantung pada
   versi NumPy. `randompos` membuat permutasi per frame, bukan satu permutasi untuk seluruh video.
@@ -191,5 +197,9 @@ FFmpeg ada di satu tempat.
   mendekati video asli karena LSB matching tidak meninggalkan pola yang dicari RS. Itu bukan bukti bahwa pesan
   tidak bisa dideteksi: detektor area polos masih mencapai AUC sekitar 0,73, dan detektor machine learning
   belum diuji. Frame dalam satu video saling mirip, jadi AUC hanya petunjuk.
+- **`framespread-v2-aes`** punya kerahasiaan dan autentikasi seperti `framespread-aes`, dengan jejak seperti
+  `framespread-v2`: pada audio 10 detik, RS frame terburuk 5,7% / 1,0% / 1,7% (Kopdes / danau / Shibuya) dan AUC
+  area polos rata-rata 0,73. AES tidak membuat pesan lebih sulit dideteksi. Salt baru di
+  setiap penyisipan membuat angkanya sedikit berubah tiap kali diuji.
 - Semua metode adalah LSB 1 bit: rusak total oleh kompresi lossy (BER sekitar 50% pada CRF 18-28),
   dan tidak tahan terhadap upload ke media sosial atau pengiriman sebagai video di aplikasi chat.

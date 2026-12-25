@@ -5,3 +5,6 @@ danau,framespread,7.6,6.2,True
 danau,v2,7.8,6.0,True
 shibuya,framespread,8.6,6.4,True
 shibuya,v2,9.0,7.4,True
+kopdes,v2-aes,8.1,6.1,True
+danau,v2-aes,8.0,6.5,True
+shibuya,v2-aes,9.1,7.5,True

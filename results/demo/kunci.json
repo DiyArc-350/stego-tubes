@@ -1,7 +1,7 @@
 {
-  "method": "framespread-v2",
-  "seed": 12345,
-  "payload_len": 1262629,
-  "filename": "a10.wav",
-  "perms": null
+  "method": "framespread-v2-aes",
+  "salt": "ee5ec47a77e249beee9b0c94a6bc4002",
+  "nonce": "ef22a3c0791f893d65cccf52",
+  "payload_len": 1262645,
+  "filename": "a10.wav"
 }
