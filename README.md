@@ -31,6 +31,11 @@ python -m venv .venv
 
 ## Cara menjalankan
 
+Cara termudah di Windows: klik dua kali `run.bat`, lalu pilih menu sisipkan, ambil, atau tes. Paket Python
+dipasang otomatis saat pertama kali; Python dan FFmpeg harus sudah ada. Hasilnya disimpan di `out\<nama>\`.
+
+Lewat terminal:
+
 ```
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m src.cli embed   --cover data\cover\kopdes.mp4 --audio data\audio\a5.wav --out out\a.avi --key keys\a.json
@@ -99,6 +104,8 @@ Media asli (`data/baru/`) serta video danau dan Shibuya tidak ikut di repo. Uji 
 Catatan:
 
 - Audio diambil mulai detik 10 karena detik pertama file asli sunyi total.
+- Suara asli video sumber ditempel ke ketiga cover tanpa mengubah gambarnya. Saat embed, suara cover otomatis ikut ke
+  video stego sebagai trek audio; audio rahasia tetap tersimpan di piksel. Cover tanpa suara tetap bisa dipakai.
 - Baru ada 3 cover, 1 rekaman audio, dan 1 kunci. Besar jejak RS dan hasil chi-square berbeda antar video.
 - `results/compare_old.csv` dibuat dengan salinan program lama yang diberi `kopdes.mp4` dan `a5.wav`
   sebagai `cover_1.mp4` dan `audio_1.wav`.

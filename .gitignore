@@ -1,6 +1,7 @@
 # semua file/folder berawalan titik
 .*
 !.gitignore
+!.gitattributes
 
 node_modules/
 __pycache__/
@@ -12,6 +13,7 @@ data/cover/shibuya.mp4
 sampel_framespread/
 keys/
 results/work/
+out/
 *.avi
 ~$*
 HANDOFF*.md

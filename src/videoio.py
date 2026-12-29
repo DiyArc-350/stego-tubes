@@ -92,10 +92,12 @@ def _frame_stream(head, src, info):
         yield from islice(iter_frames(src, info), len(head), None)
 
 
-def _encode(out, frames, info, codec, pix_fmt) -> str:
+def _encode(out, frames, info, codec, pix_fmt, sound=None) -> str:
+    # "1:a?": suara dari `sound` ikut disalin bila ada; video tanpa suara tetap diterima
+    extra = ["-i", str(sound), "-map", "0:v", "-map", "1:a?", "-c:a", "pcm_s16le"] if sound else []
     proc = subprocess.Popen(
         [_tool("ffmpeg"), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-         "-s", f"{info.width}x{info.height}", "-r", info.fps, "-i", "-",
+         "-s", f"{info.width}x{info.height}", "-r", info.fps, "-i", "-", *extra,
          "-c:v", codec, "-pix_fmt", pix_fmt, str(out)],
         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
     )
@@ -121,7 +123,7 @@ def _digest(frames) -> str:
 
 
 def write_lossless(out, head, src=None, fps="25/1") -> str:
-    """Tulis video lossless: frame `head`, lalu sisa frame `src` (mulai indeks len(head)).
+    """Tulis video lossless: frame `head`, lalu sisa frame `src` (mulai indeks len(head)) dan suara `src`.
 
     Hasil selalu dibaca ulang dan dibandingkan bit per bit dengan yang ditulis.
     Jika codec pertama tidak identik, codec berikutnya dicoba (dengan peringatan).
@@ -136,7 +138,7 @@ def write_lossless(out, head, src=None, fps="25/1") -> str:
         info = VideoInfo(head.shape[2], head.shape[1], fps, len(head))
 
     for codec, pix_fmt in LOSSLESS_CODECS:
-        written = _encode(out, _frame_stream(head, src, info), info, codec, pix_fmt)
+        written = _encode(out, _frame_stream(head, src, info), info, codec, pix_fmt, src)
         if _digest(iter_frames(out, probe(out))) == written:
             return codec
         warnings.warn(f"{codec}/{pix_fmt} tidak identik bit per bit, mencoba codec berikutnya")
